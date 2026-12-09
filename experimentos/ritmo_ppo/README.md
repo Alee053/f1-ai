@@ -51,3 +51,5 @@ done
 El evaluador comprueba el contrato del modelo con la física nominal antes de ejecutar la perturbación de agarre. Cada política produce sus filas por circuito en `evaluacion/<modelo>/episodios.csv`. El archivo `modelo.json` identifica los bytes del ZIP local evaluado. La serialización del ZIP incluye metadatos que pueden cambiar entre ejecuciones.
 
 Para recalcular los recuentos y la media pareada desde una corrida se usa `uv run --locked python experimentos/ritmo_ppo/analisis.py "$salida"`. El intervalo descriptivo del 95 % remuestrea 10.000 veces las pistas con reemplazo (semilla 252), conservando juntas todas las comparaciones de una pista. Describe la variación entre circuitos para estas políticas. Las tres continuaciones comparten su inicialización.
+
+Como comparación secundaria se calcula, para cada tratamiento, tiempo del padre menos tiempo del hijo en sus vueltas nominales comparables. La vuelta del padre es la misma para las tres semillas de continuación de cada pista.

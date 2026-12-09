@@ -43,22 +43,24 @@ def outcomes(rows):
     }
 
 
-def paired_times(episodes, circuits):
+def paired_times(episodes, circuits, variants=VARIANTS):
     times_by_seed = {}
     # Cada fila es una pista. Remuestrearla entera conserva los pares y las tres réplicas.
     totals = np.zeros((len(circuits), 2))
     for seed in SEEDS:
         times = []
         for i, circuit in enumerate(circuits):
-            pair = [episodes["nominal", v, seed, circuit] for v in VARIANTS]
+            pair = [
+                episodes["nominal", v, SEEDS[0] if v == "base" else seed, circuit] for v in variants
+            ]
             if all(map(incident_free, pair)):
                 a, b = (float(r["lap_time_seconds"]) for r in pair)
                 times.append((a, b))
                 totals[i] += (a - b, 1)
         times_by_seed[seed] = {
             "pares": len(times),
-            "uniforme_s": fmean(a for a, _ in times) if times else None,
-            "recta_s": fmean(b for _, b in times) if times else None,
+            variants[0] + "_s": fmean(a for a, _ in times) if times else None,
+            variants[1] + "_s": fmean(b for _, b in times) if times else None,
             "ganancia_s": fmean(a - b for a, b in times) if times else None,
         }
     gain, count = totals.sum(axis=0)
@@ -104,6 +106,10 @@ def summarize(rows):
             result[group][variant] = outcomes(selected)
         if condition == "nominal":
             result[group]["tiempos_pareados"] = paired_times(episodes, circuits)
+            if group == "nominal":
+                result[group]["frente_al_padre"] = {
+                    v: paired_times(episodes, circuits, ("base", v)) for v in VARIANTS
+                }
     return result
 
 
