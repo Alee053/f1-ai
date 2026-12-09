@@ -227,6 +227,8 @@ def _initialize_policy(
     model.policy.load_state_dict(weights)
     with torch.no_grad():
         model.policy.log_std.fill_(config.ppo.log_std_init)
+    # SB3 restablece los generadores globales con la semilla del modelo que acaba de cargar.
+    model.set_random_seed(config.ppo.seed)
     return tuple(transfers)
 
 

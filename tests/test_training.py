@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+from stable_baselines3 import PPO
 
 from f1_ai.config import load_config
 from f1_ai.environment import make_env
@@ -109,11 +110,19 @@ def test_plateau_keeps_the_best_incident_free_checkpoint(tmp_path: Path, monkeyp
     assert selected.num_timesteps == 16
 
 
-def test_warm_start_records_source_and_updates_weights(tmp_path: Path):
+def test_warm_start_records_source_and_updates_weights(tmp_path: Path, monkeypatch):
     config = load_config("configs/ppo.toml")
     initial = tmp_path / "initial"
     target = tmp_path / "target"
     train(config, initial, smoke=True)
+    config = replace(config, ppo=replace(config.ppo, seed=43))
+    learn = PPO.learn
+
+    def learn_with_requested_seed(model, *args, **kwargs):
+        assert torch.initial_seed() == model.seed == 43
+        return learn(model, *args, **kwargs)
+
+    monkeypatch.setattr(PPO, "learn", learn_with_requested_seed)
     result = train(config, target, smoke=True, initial_model=initial / "model.zip")
     metadata = json.loads((target / "metadata.json").read_text())
     assert metadata["initial_policy"]["root_kind"] == "ppo_smoke"
