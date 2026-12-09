@@ -37,16 +37,14 @@ def configuration(variant="uniforme", seed=42):
     )
 
 
-def prepare_base(directory):
-    config = configuration()
+def restore_weights(config, weights_path, directory):
     env = make_env(config.environment)
-    weights_path = HERE / "base.npz"
     try:
         torch.set_num_threads(config.ppo.torch_threads)
         model = create_model(config, env)
         with np.load(weights_path, allow_pickle=False) as arrays:
             model.policy.load_state_dict({k: torch.from_numpy(arrays[k]) for k in arrays})
-        output = create_directory(directory / "base")
+        output = create_directory(directory)
         model.save(output / "model.zip")
         metadata = provenance(config, kind="ppo")
         metadata["weights_sha256"] = hashlib.sha256(weights_path.read_bytes()).hexdigest()
@@ -92,13 +90,23 @@ def main():
     parser.add_argument("--directorio", type=Path, required=True)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("preparar", help="Reconstruir el PPO inicial desde sus tensores numéricos")
+    sub.add_parser(
+        "reproducir", help="Exportar la vuelta de validación del PPO Recta de semilla 42"
+    )
     for action, choices in (("entrenar", VARIANTS), ("evaluar", ("base", *VARIANTS))):
         command = sub.add_parser(action)
         command.add_argument("variante", choices=choices)
         command.add_argument("semilla", type=int, choices=SEEDS)
     args = parser.parse_args()
     if args.action == "preparar":
-        prepare_base(args.directorio)
+        restore_weights(configuration(), HERE / "base.npz", args.directorio / "base")
+    elif args.action == "reproducir":
+        from f1_ai.replay import record_replay
+
+        config = configuration("recta", 42)
+        demo = args.directorio / "demostracion"
+        restore_weights(config, HERE / "recta-42.npz", demo)
+        record_replay(config, demo / "model.zip", demo / "vuelta-ppo.mp4", seed=100, camera="chase")
     elif args.action == "entrenar":
         train(
             configuration(args.variante, args.semilla),
