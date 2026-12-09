@@ -6,10 +6,17 @@ su tiempo. Los primeros experimentos usan el perfil `classic` de Gymnasium
 CarRacing con Box2D. La versión de entrega usa `formula-v1`, un modelo planar
 simplificado de un monoplaza con mandos directos de giro, acelerador y freno.
 
-- [Resultados de la entrega](#resultados-de-la-entrega)
+- [Experimento final de PPO puro con tres semillas](experimentos/ritmo_ppo/README.md)
+- [Resultados de la segunda entrega](#resultados-de-la-entrega)
 - [Política con mandos directos y currículo](#política-con-mandos-directos)
 - [Conducción con mando Xbox](#conducción-manual-con-xbox)
 - [Reproducción cenital o en perspectiva](#v%C3%ADdeo-de-la-pol%C3%ADtica)
+
+El trabajo final compara dos recompensas con PPO puro, desde el mismo piloto y
+con tres semillas por tratamiento. Elevar el umbral de velocidad en rectas
+ahorró 2,29 s en los 50 pares sin incidentes, con 65/75 vueltas completadas
+frente a 72/75 con el umbral uniforme. El estudio incluye los datos por vuelta,
+los pesos del piloto de demostración y una prueba con menor agarre.
 
 La primera etapa incluye observaciones numéricas, un controlador de referencia,
 separación de circuitos por semillas, entrenamiento reproducible y evaluación.
@@ -210,7 +217,7 @@ uv run f1-ai plot --evaluation runs/evaluacion
 Los ejemplos requieren carpetas de salida nuevas. `--seed` permite repetir
 el procedimiento con otra inicialización y `--timesteps` cambiar el presupuesto
 de PPO sin modificar el TOML. La validación ampliada contiene 20 circuitos,
-semillas 100 a 119. Las semillas 200 a 204 siguen reservadas para prueba final.
+semillas 100 a 119. En esta etapa se reservaron las semillas 200 a 204 para la prueba final.
 
 La política gSDE tiene acciones acotadas mediante tanh y remuestrea los pesos
 de exploración cada cuatro pasos; no mantiene una acción fija durante esos
@@ -412,7 +419,7 @@ El piloto `configs/formula-cold-pilot.toml` permite comprobar PPO desde cero con
 100000 transiciones solicitadas y evaluación cada 25000. Comparte el entorno del
 ajuste por imitación, pero usa otra exploración y tasa de aprendizaje. Un piloto
 corto sin vueltas completas no permite descartar PPO ni comparar métodos con el
-mismo presupuesto. Las semillas 200 a 204 siguen reservadas para la prueba final.
+mismo presupuesto. Las semillas 200 a 204 se mantuvieron reservadas durante estas comparaciones.
 
 `configs/formula-training-kl002.toml` prueba `target_kl=0.002` frente a `0.01` desde
 el mismo checkpoint DAgger y la misma semilla. Conserva los demás parámetros de
@@ -731,7 +738,7 @@ uv run f1-ai --config "$config" evaluate --agents ppo \
 Para medir al final del presupuesto, evaluar `model.zip`, que se guarda
 después de la última actualización de PPO. NEAT guarda el resultado de
 cada generación en `generation-*.json` y exporta el campeón seleccionado
-en `best_model.json`. Las semillas 200 a 204 se reservan para la prueba final.
+en `best_model.json`. Esta evaluación dejó las semillas 200 a 204 para la prueba final.
 
 ### Arranque y práctica de curvas en road-v5
 
@@ -874,7 +881,8 @@ giro y el pedal a partir del estado del coche y la geometría de la pista.
 
 El modelo seleccionado redujo el tiempo en las 28 vueltas comparables. En
 la prueba de transferencia a Mónaco, recorrió el 38,3 % del circuito sin
-reentrenamiento. Las semillas 200 a 204 siguen reservadas para la prueba final.
+reentrenamiento. Esta continuación incluyó repaso supervisado de acciones. Las
+semillas 200 a 204 quedaron reservadas hasta el experimento final de PPO puro.
 
 Con la configuración y el checkpoint locales de la corrida, se puede exportar
 una vuelta en vista cenital para la semilla 137.

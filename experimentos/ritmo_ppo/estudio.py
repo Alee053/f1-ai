@@ -83,6 +83,7 @@ def evaluate(directory, variant, seed):
                     writer = csv.DictWriter(stream, fieldnames=list(row))
                     writer.writeheader()
                 writer.writerow(row)
+                stream.flush()
 
 
 def main():

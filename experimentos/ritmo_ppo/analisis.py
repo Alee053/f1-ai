@@ -37,6 +37,9 @@ def outcomes(rows):
         "episodios": len(rows),
         "completas": sum(r["lap_complete"] == "True" for r in rows),
         "sin_incidentes": sum(map(incident_free, rows)),
+        "con_incidente": sum(
+            int(r["off_track_steps"]) > 0 or int(r["wheel_lock_steps"]) > 0 for r in rows
+        ),
         "con_salida": sum(int(r["off_track_steps"]) > 0 for r in rows),
         "con_bloqueo": sum(int(r["wheel_lock_steps"]) > 0 for r in rows),
         "finales": dict(Counter(r["termination_reason"] for r in rows)),
