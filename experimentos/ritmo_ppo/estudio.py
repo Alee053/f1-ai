@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from protocolo import BUDGET, EXTRA_TEST, ORIGINAL_TEST, SEEDS, VARIANTS
 
 from f1_ai.agents import SB3Agent
 from f1_ai.artifacts import create_directory, provenance, write_json
@@ -18,11 +19,6 @@ from f1_ai.training import create_model, load_model, train
 
 HERE = Path(__file__).resolve().parent
 PRESET = HERE.parents[1] / "configs/formula-road-learning-fast-cuda.toml"
-SEEDS = (42, 43, 44)
-VARIANTS = ("uniforme", "recta")
-ORIGINAL_TEST = tuple(range(200, 205))
-EXTRA_TEST = tuple(range(300, 320))
-BUDGET = 98_304
 
 
 def configuration(variant="uniforme", seed=42):
